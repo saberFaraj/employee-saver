@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <title>الصفحة الرئيسية</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f5f8fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 20px 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 90px;
+    }
+
+    .logo {
+      width: 90px;
+      position: absolute;
+      top: 15px;
+    }
+
+    .logo.right {
+      right: 30px;
+    }
+
+    .logo.left {
+      left: 30px;
+    }
+
+    .header-center {
+      text-align: center;
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 42px;
+    }
+
+    .header-center .subtitle {
+      font-size: 20px;
+      color: #ccc;
+    }
+
+    .menu-icon {
+      position: absolute;
+      left: 20px;
+      bottom: -20px;
+      color: black;
+      font-size: 28px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      z-index: 1001;
+      top: 140px;
+    }
+
+    .sidebar {
+      height: 100%;
+      width: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: #004080;
+      overflow-x: hidden;
+      transition: 0.3s;
+      padding-top: 60px;
+      z-index: 1000;
+      color: white;
+    }
+
+    .sidebar a {
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 18px;
+      color: white;
+      display: block;
+      transition: 0.2s;
+    }
+
+    .sidebar a:hover {
+      background-color: #575757;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 30px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .sidebar h3 {
+      padding: 0 20px;
+      margin-top: 15px;
+      font-size: 18px;
+      border-bottom: 1px solid #777;
+      padding-bottom: 5px;
+    }
+
+    .sidebar input,
+    .sidebar select {
+      display: block;
+      margin: 10px 20px;
+      padding: 8px;
+      width: calc(100% - 40px);
+      border-radius: 6px;
+      border: none;
+    }
+
+    .sidebar button {
+      display: block;
+      margin: 5px 20px 15px 20px;
+      width: calc(100% - 40px);
+      background-color: #28a745;
+      border: none;
+      padding: 8px;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .stats-box {
+      margin: 20px auto;
+      width: 85%;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      display: none;
+    }
+
+    .stats-box h3 {
+      margin-bottom: 10px;
+      color: #004080;
+    }
+
+    .search-box {
+      margin: 20px auto 10px auto;
+      width: 50%;
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .delete-all-btn {
+      background-color: red;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .delete-all-btn:hover {
+      background-color: #c82333;
+    }
+
+    .table-container {
+      height: 400px;
+      overflow-y: auto;
+      margin: 0 auto 20px auto;
+      width: 85%;
+      background-color: white;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table th,
+    table td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+    table th {
+      background-color: #004080;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .actions button {
+      border: none;
+      padding: 6px 10px;
+      margin-left: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .edit-btn {
+      background-color: #0078D7;
+      color: white;
+    }
+
+    .delete-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    /* صندوق الرسالة (Toast) */
+    .toast {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #28a745;
+      color: white;
+      text-align: center;
+      border-radius: 8px;
+      padding: 16px;
+      position: fixed;
+      z-index: 10000;
+      right: 20px;
+      bottom: 30px;
+      font-size: 18px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.5s, bottom 0.5s;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 50px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <img src="{{ url_for('static', filename='logo2.png') }}" class="logo right">
+    <div class="header-center">
+      <h1>الإدارة العامة لتدريب قوات الأمن</h1>
+      <div class="subtitle">سجلات المدنيين وسجلات الأرشيف</div>
+    </div>
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo left">
+    <div class="menu-icon" id="menuIcon" onclick="openSidebar()">☰</div>
+  </header>
+
+  <div id="mySidebar" class="sidebar">
+    <span class="close-btn" onclick="closeSidebar()">×</span>
+    <h3>إضافة موظف 🙍‍♂️</h3>
+    <input type="text" id="employeeName" placeholder="اسم الموظف">
+    <select id="employeeDept">
+      <option value="">-- اختر القسم --</option>
+      <option>الشئون المالية</option>
+      <option>الشئون الإدارية</option>
+      <option>مكتب الاتصال</option>
+      <option>العهدة</option>
+      <option>الحملة</option>
+      <option>المشروعات والأشغال</option>
+      <option>المطبخ</option>
+      <option>حقوق الإنسان</option>
+      <option>الرياضة</option>
+      <option>العلاقات</option>
+      <option>حاسب آلي</option>
+    </select>
+    <button onclick="addEmployee()">➕ إضافة</button>
+    <a href="/archive">📁 الأرشيف</a>
+    <a href="/dashboard" onclick="showStats(); closeSidebar();">📊 لوحة الإحصائيات</a>
+    <a href="/logout">🚪 تسجيل الخروج</a>
+  </div>
+
+  <div class="stats-box" id="statsBox">
+    <h3>إحصائيات</h3>
+    <p>عدد الموظفين: <span id="statEmployees">0</span></p>
+    <p>عدد الملفات: <span id="statFiles">0</span></p>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔍 بحث عن موظف..." onkeyup="searchTable()">
+    <button class="delete-all-btn" onclick="deleteAllEmployees()">🗑 حذف جميع الموظفين</button>
+  </div>
+
+  <div class="table-container">
+    <table id="employeeTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>اسم الموظف</th>
+          <th>القسم</th>
+          <th>العمليات</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="toast" class="toast">✅ تم إضافة الموظف بنجاح</div>
+
+  <script>
+    let employees = [];
+
+    function openSidebar() {
+      document.getElementById("mySidebar").style.width = "250px";
+      document.getElementById("menuIcon").style.display = "none";
+    }
+    function closeSidebar() {
+      document.getElementById("mySidebar").style.width = "0";
+      document.getElementById("menuIcon").style.display = "block";
+    }
+    function fetchEmployees() {
+      fetch('/get_employees')
+        .then(res => res.json())
+        .then(data => {
+          employees = data;
+          renderTable();
+        });
+    }
+    function renderTable() {
+      const tableBody = document.querySelector("#employeeTable tbody");
+      tableBody.innerHTML = "";
+      employees.forEach((emp, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td><a href="/employee/${encodeURIComponent(emp.name)}" style="color: #004080; text-decoration: underline; cursor: pointer;">${emp.name}</a></td>
+          <td>${emp.department || ''}</td>
+          <td class="actions">
+            <button class="edit-btn" onclick="editEmployee(${index})">✏ تعديل</button>
+            <button class="delete-btn" onclick="deleteEmployee(${index})">🗑 حذف</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    function addEmployee() {
+      const nameInput = document.getElementById("employeeName");
+      const deptSelect = document.getElementById("employeeDept");
+      const name = nameInput.value.trim();
+      const department = deptSelect.value;
+
+      if (name === "" || department === "") return alert("أدخل اسم الموظف واختر القسم");
+
+      fetch('/add_employee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, department })
+      }).then(() => {
+        nameInput.value = "";
+        deptSelect.value = "";
+        fetchEmployees();
+        showToast("✅ تم إضافة الموظف بنجاح");
+      });
+    }
+
+    function deleteEmployee(index) {
+      if (!confirm("هل أنت متأكد من حذف الموظف؟")) return;
+      fetch('/delete_employee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index })
+      }).then(() => fetchEmployees());
+    }
+
+    function deleteAllEmployees() {
+      if (!confirm("⚠️ تحذير: هل أنت متأكد من حذف جميع الموظفين؟ هذا الإجراء لا يمكن التراجع عنه وسيتم حذف جميع بيانات الموظفين وملفاتهم.")) {
+        return;
+      }
+      
+      if (!confirm("❌ تأكيد نهائي: هل أنت متأكد تماماً من حذف جميع الموظفين؟")) {
+        return;
+      }
+      
+      fetch('/delete_all_employees', {
+        method: 'POST'
+      }).then(response => {
+        if (response.ok) {
+          showToast("✅ تم حذف جميع الموظفين بنجاح");
+          fetchEmployees();
+        } else {
+          showToast("❌ حدث خطأ أثناء محاولة حذف الموظفين");
+        }
+      });
+    }
+
+    function editEmployee(index) {
+      const newName = prompt("أدخل الاسم الجديد:", employees[index].name);
+      if (!newName || newName.trim() === "") return;
+      const newDept = prompt("أدخل القسم الجديد:", employees[index].department || "");
+      if (!newDept || newDept.trim() === "") return;
+      fetch('/edit_employee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index, name: newName.trim(), department: newDept.trim() })
+      }).then(() => fetchEmployees());
+    }
+    function showStats() {
+      fetch('/dashboard_data')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("statEmployees").textContent = data.employees;
+          document.getElementById("statFiles").textContent = data.files;
+          document.getElementById("statsBox").style.display = "block";
+        });
+    }
+    function searchTable() {
+      let input = document.getElementById("searchInput").value.toLowerCase();
+      let rows = document.querySelectorAll("#employeeTable tbody tr");
+      rows.forEach(row => {
+        let name = row.cells[1].textContent.toLowerCase();
+        row.style.display = name.includes(input) ? "" : "none";
+      });
+    }
+    window.onload = fetchEmployees;
+  </script>
+</body>
+
+</html>

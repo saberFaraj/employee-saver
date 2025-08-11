@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة التحكم</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f5f8fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 20px 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 90px;
+    }
+
+    .logo {
+      width: 90px;
+      position: absolute;
+      top: 15px;
+    }
+
+    .logo.right {
+      right: 30px;
+    }
+
+    .logo.left {
+      left: 30px;
+    }
+
+    .header-center {
+      text-align: center;
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 42px;
+    }
+
+    .header-center .subtitle {
+      font-size: 20px;
+      color: #ccc;
+    }
+
+    /* تنسيقات الداشبورد */
+    .dashboard-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px auto;
+      width: 90%;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      width: 250px;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card.total {
+      border-top: 5px solid #004080;
+    }
+
+    .stat-card.department {
+      border-top: 5px solid #28a745;
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: bold;
+      color: #004080;
+      margin: 10px 0;
+    }
+
+    .stat-label {
+      font-size: 18px;
+      color: #555;
+    }
+
+    .chart-container {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .chart-title {
+      text-align: center;
+      color: #004080;
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    /* تنسيقات القائمة الجانبية */
+    .menu-icon {
+      position: absolute;
+      left: 20px;
+      bottom: -20px;
+      color: black;
+      font-size: 28px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      z-index: 1001;
+      top: 140px;
+    }
+
+    .sidebar {
+      height: 100%;
+      width: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: #004080;
+      overflow-x: hidden;
+      transition: 0.3s;
+      padding-top: 60px;
+      z-index: 1000;
+      color: white;
+    }
+
+    .sidebar a {
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 18px;
+      color: white;
+      display: block;
+      transition: 0.2s;
+    }
+
+    .sidebar a:hover {
+      background-color: #575757;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 30px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .sidebar h3 {
+      padding: 0 20px;
+      margin-top: 15px;
+      font-size: 18px;
+      border-bottom: 1px solid #777;
+      padding-bottom: 5px;
+    }
+
+    /* تنسيقات الجدول */
+    .table-container {
+      height: 400px;
+      overflow-y: auto;
+      margin: 20px auto;
+      width: 90%;
+      background-color: white;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table th,
+    table td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+    table th {
+      background-color: #004080;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    /* رسائل التوست */
+    .toast {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #28a745;
+      color: white;
+      text-align: center;
+      border-radius: 8px;
+      padding: 16px;
+      position: fixed;
+      z-index: 10000;
+      right: 20px;
+      bottom: 30px;
+      font-size: 18px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.5s, bottom 0.5s;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 50px;
+    }
+  </style>
+  <!-- مكتبة Chart.js للرسوم البيانية -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <header>
+    <img src="{{ url_for('static', filename='logo2.png') }}" class="logo right">
+    <div class="header-center">
+      <h1>الإدارة العامة لتدريب قوات الأمن</h1>
+      <div class="subtitle">لوحة التحكم والإحصائيات</div>
+    </div>
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo left">
+    <div class="menu-icon" id="menuIcon" onclick="openSidebar()">☰</div>
+  </header>
+
+  <div id="mySidebar" class="sidebar">
+    <span class="close-btn" onclick="closeSidebar()">×</span>
+    <a href="/home">🏠 الصفحة الرئيسية</a>
+    <a href="/dashboard">📊 لوحة التحكم</a>
+    <a href="/archive">📁 الأرشيف</a>
+    <a href="/logout">🚪 تسجيل الخروج</a>
+  </div>
+
+  <!-- قسم الداشبورد -->
+  <div class="dashboard-container">
+    <!-- بطاقة إجمالي الموظفين -->
+    <div class="stat-card total">
+      <div class="stat-label">إجمالي الموظفين</div>
+      <div class="stat-value" id="total-employees">0</div>
+      <div class="stat-description">عدد الموظفين المسجلين</div>
+    </div>
+
+    <!-- بطاقات الأقسام سيتم إضافتها ديناميكيًا -->
+    <div id="department-cards"></div>
+  </div>
+
+  <!-- رسم بياني لتوزيع الموظفين -->
+  <div class="chart-container">
+    <div class="chart-title">توزيع الموظفين على الأقسام</div>
+    <canvas id="departmentChart"></canvas>
+  </div>
+
+  <!-- جدول الموظفين -->
+  <div class="table-container">
+    <table id="employeeTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>اسم الموظف</th>
+          <th>القسم</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // دالة لفتح وإغلاق القائمة الجانبية
+    function openSidebar() {
+      document.getElementById("mySidebar").style.width = "250px";
+      document.getElementById("menuIcon").style.display = "none";
+    }
+
+    function closeSidebar() {
+      document.getElementById("mySidebar").style.width = "0";
+      document.getElementById("menuIcon").style.display = "block";
+    }
+
+    // دالة لعرض رسائل التوست
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.style.backgroundColor = isSuccess ? "#28a745" : "#dc3545";
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    // دالة لجلب بيانات الداشبورد
+    async function fetchDashboardData() {
+      try {
+        const response = await fetch('/dashboard_data');
+        const data = await response.json();
+        
+        // تحديث إجمالي الموظفين
+        document.getElementById('total-employees').textContent = data.total_employees;
+        
+        // إنشاء بطاقات الأقسام
+        const departmentCards = document.getElementById('department-cards');
+        departmentCards.innerHTML = '';
+        
+        data.departments.forEach(dept => {
+          const card = document.createElement('div');
+          card.className = 'stat-card department';
+          card.innerHTML = `
+            <div class="stat-label">${dept.name}</div>
+            <div class="stat-value">${dept.count}</div>
+            <div class="stat-description">${Math.round((dept.count / data.total_employees) * 100)}% من الإجمالي</div>
+          `;
+          departmentCards.appendChild(card);
+        });
+        
+        // إنشاء الرسم البياني
+        createChart(data.departments);
+        
+        // تحديث جدول الموظفين
+        updateEmployeeTable(data.employees);
+        
+      } catch (error) {
+        showToast('حدث خطأ أثناء جلب البيانات', false);
+        console.error('Error fetching dashboard data:', error);
+      }
+    }
+
+    // دالة لإنشاء الرسم البياني
+    function createChart(departments) {
+      const ctx = document.getElementById('departmentChart').getContext('2d');
+      
+      // إعداد بيانات الرسم البياني
+      const labels = departments.map(dept => dept.name);
+      const data = departments.map(dept => dept.count);
+      const backgroundColors = [
+        '#004080', '#28a745', '#dc3545', '#ffc107', '#17a2b8',
+        '#6610f2', '#fd7e14', '#e83e8c', '#20c997', '#6f42c1'
+      ];
+      
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'عدد الموظفين',
+            data: data,
+            backgroundColor: backgroundColors,
+            borderColor: backgroundColors.map(color => color.replace('0.8', '1')),
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `عدد الموظفين: ${context.raw}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // دالة لتحديث جدول الموظفين
+    function updateEmployeeTable(employees) {
+      const tableBody = document.querySelector("#employeeTable tbody");
+      tableBody.innerHTML = "";
+      
+      employees.forEach((emp, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td><a href="/employee/${encodeURIComponent(emp.name)}" style="color: #004080; text-decoration: underline; cursor: pointer;">${emp.name}</a></td>
+          <td>${emp.department || ''}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // تحميل البيانات عند فتح الصفحة
+    window.onload = function() {
+      fetchDashboardData();
+    };
+  </script>
+</body>
+
+</html>

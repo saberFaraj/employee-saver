@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <title>الأرشيف</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f5f8fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 20px 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 90px;
+    }
+
+    .logo {
+      width: 90px;
+      position: absolute;
+      top: 15px;
+    }
+
+    .logo.right {
+      right: 30px;
+    }
+
+    .logo.left {
+      left: 30px;
+    }
+
+    .header-center {
+      text-align: center;
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 42px;
+    }
+
+    .header-center .subtitle {
+      font-size: 20px;
+      color: #ccc;
+    }
+
+    /* تنسيقات القائمة الجانبية */
+    .menu-icon {
+      position: absolute;
+      left: 20px;
+      bottom: -20px;
+      color: black;
+      font-size: 28px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      z-index: 1001;
+      top: 140px;
+    }
+
+    .sidebar {
+      height: 100%;
+      width: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: #004080;
+      overflow-x: hidden;
+      transition: 0.3s;
+      padding-top: 60px;
+      z-index: 1000;
+      color: white;
+    }
+
+    .sidebar a {
+      padding: 12px 20px;
+      text-decoration: none;
+      font-size: 18px;
+      color: white;
+      display: block;
+      transition: 0.2s;
+    }
+
+    .sidebar a:hover {
+      background-color: #575757;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 30px;
+      cursor: pointer;
+      color: white;
+    }
+
+    /* تنسيقات منطقة الرفع */
+    .upload-container {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      margin: 20px auto;
+      width: 85%;
+      text-align: center;
+    }
+
+    .upload-area {
+      border: 2px dashed #004080;
+      border-radius: 8px;
+      padding: 30px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .upload-area:hover {
+      background: #f0f8ff;
+    }
+
+    .upload-area i {
+      font-size: 48px;
+      color: #004080;
+      margin-bottom: 10px;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .upload-btn {
+      background-color: #004080;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+
+    .upload-btn:hover {
+      background-color: #002d5a;
+    }
+
+    .file-info {
+      margin-top: 10px;
+      color: #666;
+    }
+
+    /* تنسيقات البحث والحذف */
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px auto;
+      width: 85%;
+      gap: 10px;
+    }
+
+    .search-box {
+      flex-grow: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .delete-all-btn {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .delete-all-btn:hover {
+      background-color: #c82333;
+    }
+
+    /* تنسيقات الجدول */
+    .table-container {
+      max-height: 500px;
+      overflow-y: auto;
+      margin: 0 auto 20px auto;
+      width: 85%;
+      background-color: white;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table th,
+    table td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+    table th {
+      background-color: #004080;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .file-icon {
+      width: 24px;
+      height: 24px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .action-btn {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view-btn {
+      background-color: #17a2b8;
+      color: white;
+    }
+
+    .download-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .delete-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    /* تنسيقات العدادات */
+    .counters {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px auto;
+      width: 85%;
+      gap: 15px;
+    }
+
+    .counter-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      padding: 15px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .counter-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #004080;
+      margin: 5px 0;
+    }
+
+    .counter-label {
+      font-size: 14px;
+      color: #666;
+    }
+
+    /* رسائل التوست */
+    .toast {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #28a745;
+      color: white;
+      text-align: center;
+      border-radius: 8px;
+      padding: 16px;
+      position: fixed;
+      z-index: 10000;
+      right: 20px;
+      bottom: 30px;
+      font-size: 18px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.5s, bottom 0.5s;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 50px;
+    }
+  </style>
+  <!-- أيقونات Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<body>
+
+  <header>
+    <img src="{{ url_for('static', filename='logo2.png') }}" class="logo right">
+    <div class="header-center">
+      <h1>الإدارة العامة لتدريب قوات الأمن</h1>
+      <div class="subtitle">نظام إدارة الأرشيف</div>
+    </div>
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo left">
+    <div class="menu-icon" id="menuIcon" onclick="openSidebar()">☰</div>
+  </header>
+
+  <div id="mySidebar" class="sidebar">
+    <span class="close-btn" onclick="closeSidebar()">×</span>
+    <a href="/home">🏠 الصفحة الرئيسية</a>
+    <a href="/dashboard">📊 لوحة التحكم</a>
+    <a href="/archive" class="active">📁 الأرشيف</a>
+    <a href="/logout">🚪 تسجيل الخروج</a>
+  </div>
+
+  <!-- عدادات الملفات -->
+  <div class="counters">
+    <div class="counter-card">
+      <div class="counter-value" id="total-files">0</div>
+      <div class="counter-label">إجمالي الملفات</div>
+    </div>
+    <div class="counter-card">
+      <div class="counter-value" id="word-files">0</div>
+      <div class="counter-label">ملفات وورد</div>
+    </div>
+    <div class="counter-card">
+      <div class="counter-value" id="excel-files">0</div>
+      <div class="counter-label">ملفات إكسل</div>
+    </div>
+    <div class="counter-card">
+      <div class="counter-value" id="pdf-files">0</div>
+      <div class="counter-label">ملفات PDF</div>
+    </div>
+    <div class="counter-card">
+      <div class="counter-value" id="other-files">0</div>
+      <div class="counter-label">ملفات أخرى</div>
+    </div>
+  </div>
+
+  <!-- منطقة رفع الملفات -->
+  <div class="upload-container">
+    <div class="upload-area" id="uploadArea">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <h3>اسحب وأفلت الملفات هنا أو انقر للاختيار</h3>
+      <p>الملفات المسموحة: DOC, DOCX, XLS, XLSX, PDF (حتى 10MB لكل ملف)</p>
+    </div>
+    <input type="file" id="fileInput" class="file-input" multiple accept=".doc,.docx,.xls,.xlsx,.pdf">
+    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+      <i class="fas fa-folder-open"></i> اختر الملفات
+    </button>
+    <div class="file-info" id="fileInfo">لم يتم اختيار أي ملفات</div>
+    <button class="upload-btn" id="uploadBtn" style="display: none; margin-top: 10px;">
+      <i class="fas fa-upload"></i> رفع الملفات المحددة
+    </button>
+  </div>
+
+  <!-- شريط البحث والحذف -->
+  <div class="action-bar">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 بحث باسم الملف..." onkeyup="searchFiles()">
+    </div>
+    <button class="delete-all-btn" onclick="confirmDeleteAll()">
+      <i class="fas fa-trash-alt"></i> حذف جميع الملفات
+    </button>
+  </div>
+
+  <!-- جدول الملفات -->
+  <div class="table-container">
+    <table id="filesTable">
+      <thead>
+        <tr>
+          <th width="50px">#</th>
+          <th>اسم الملف</th>
+          <th width="120px">النوع</th>
+          <th width="120px">الحجم</th>
+          <th width="150px">تاريخ الرفع</th>
+          <th width="200px">العمليات</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- رسائل التوست -->
+  <div id="toast" class="toast"></div>
+
+  <!-- نموذج تأكيد الحذف -->
+  <div id="confirmModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 20px; border-radius: 8px; max-width: 500px; width: 90%;">
+      <h3 id="confirmTitle" style="margin-top: 0; color: #dc3545;">تأكيد الحذف</h3>
+      <p id="confirmMessage">هل أنت متأكد من أنك تريد حذف هذا الملف؟</p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button onclick="document.getElementById('confirmModal').style.display = 'none'" style="padding: 8px 15px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">إلغاء</button>
+        <button onclick="executeDelete()" style="padding: 8px 15px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // متغيرات عامة
+    let selectedFiles = [];
+    let allFiles = [];
+    let fileToDelete = null;
+    let deleteAllFlag = false;
+
+    // دالة لفتح وإغلاق القائمة الجانبية
+    function openSidebar() {
+      document.getElementById("mySidebar").style.width = "250px";
+      document.getElementById("menuIcon").style.display = "none";
+    }
+
+    function closeSidebar() {
+      document.getElementById("mySidebar").style.width = "0";
+      document.getElementById("menuIcon").style.display = "block";
+    }
+
+    // دالة لعرض رسائل التوست
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.style.backgroundColor = isSuccess ? "#28a745" : "#dc3545";
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3000);
+    }
+
+    // دالة لتنسيق حجم الملف
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i])
+    }
+
+    // دالة لجلب أيقونة الملف حسب النوع
+    function getFileIcon(type) {
+      const icons = {
+        'doc': 'fa-file-word',
+        'docx': 'fa-file-word',
+        'xls': 'fa-file-excel',
+        'xlsx': 'fa-file-excel',
+        'pdf': 'fa-file-pdf'
+      };
+      return icons[type] || 'fa-file';
+    }
+
+    // دالة لعرض معلومات الملفات المختارة
+    function updateFileInfo() {
+      const fileInfo = document.getElementById("fileInfo");
+      const uploadBtn = document.getElementById("uploadBtn");
+      
+      if (selectedFiles.length === 0) {
+        fileInfo.textContent = "لم يتم اختيار أي ملفات";
+        uploadBtn.style.display = "none";
+      } else {
+        const totalSize = selectedFiles.reduce((sum, file) => sum + file.size, 0);
+        fileInfo.innerHTML = `
+          <strong>${selectedFiles.length}</strong> ملف(ات) مختار(ة) - 
+          الحجم الإجمالي: <strong>${formatFileSize(totalSize)}</strong>
+          <button onclick="clearSelection()" style="margin-left: 10px; background: none; border: none; color: #dc3545; cursor: pointer;">
+            <i class="fas fa-times"></i> إلغاء
+          </button>
+        `;
+        uploadBtn.style.display = "block";
+      }
+    }
+
+    // دالة لمسح الملفات المختارة
+    function clearSelection() {
+      selectedFiles = [];
+      document.getElementById("fileInput").value = "";
+      updateFileInfo();
+    }
+
+    // دالة لرفع الملفات
+    async function uploadFiles() {
+      if (selectedFiles.length === 0) return;
+      
+      const uploadBtn = document.getElementById("uploadBtn");
+      uploadBtn.disabled = true;
+      uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الرفع...';
+      
+      const formData = new FormData();
+      selectedFiles.forEach(file => {
+        formData.append('files', file);
+      });
+      
+      try {
+        const response = await fetch('/upload_archive', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          showToast(`تم رفع ${result.uploaded_count} ملف(ات) بنجاح`);
+          clearSelection();
+          fetchFiles();
+        } else {
+          showToast(result.error || "حدث خطأ أثناء رفع الملفات", false);
+        }
+      } catch (error) {
+        showToast("حدث خطأ في الاتصال بالخادم", false);
+        console.error('Upload error:', error);
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.innerHTML = '<i class="fas fa-upload"></i> رفع الملفات المحددة';
+      }
+    }
+
+    // دالة لجلب الملفات من الخادم
+    async function fetchFiles() {
+      try {
+        const response = await fetch('/get_archive_files');
+        const data = await response.json();
+        
+        if (response.ok) {
+          allFiles = data.files;
+          updateFileTable(allFiles);
+          updateCounters(data.counters);
+        } else {
+          showToast("حدث خطأ أثناء جلب الملفات", false);
+        }
+      } catch (error) {
+        showToast("حدث خطأ في الاتصال بالخادم", false);
+        console.error('Fetch files error:', error);
+      }
+    }
+
+    // دالة لتحديث جدول الملفات
+    function updateFileTable(files) {
+      const tableBody = document.querySelector("#filesTable tbody");
+      tableBody.innerHTML = "";
+      
+      files.forEach((file, index) => {
+        const fileType = file.name.split('.').pop().toLowerCase();
+        const iconClass = getFileIcon(fileType);
+        
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td style="text-align: right;">
+            <i class="fas ${iconClass}" style="color: ${getFileColor(fileType)}; margin-left: 5px;"></i>
+            ${file.name}
+          </td>
+          <td>${getFileTypeName(fileType)}</td>
+          <td>${formatFileSize(file.size)}</td>
+          <td>${new Date(file.upload_date).toLocaleString()}</td>
+          <td class="actions">
+            <button class="action-btn view-btn" onclick="viewFile('${file.name}')">
+              <i class="fas fa-eye"></i> معاينة
+            </button>
+            <button class="action-btn download-btn" onclick="downloadFile('${file.name}')">
+              <i class="fas fa-download"></i> تحميل
+            </button>
+            <button class="action-btn delete-btn" onclick="confirmDelete('${file.name}')">
+              <i class="fas fa-trash-alt"></i> حذف
+            </button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // دالة لتحديث العدادات
+    function updateCounters(counters) {
+      document.getElementById("total-files").textContent = counters.total;
+      document.getElementById("word-files").textContent = counters.word;
+      document.getElementById("excel-files").textContent = counters.excel;
+      document.getElementById("pdf-files").textContent = counters.pdf;
+      document.getElementById("other-files").textContent = counters.other;
+    }
+
+    // دالة للحصول على لون الأيقونة حسب نوع الملف
+    function getFileColor(type) {
+      const colors = {
+        'doc': '#2b579a',
+        'docx': '#2b579a',
+        'xls': '#217346',
+        'xlsx': '#217346',
+        'pdf': '#d32626'
+      };
+      return colors[type] || '#6c757d';
+    }
+
+    // دالة للحصول على اسم نوع الملف
+    function getFileTypeName(type) {
+      const names = {
+        'doc': 'Word',
+        'docx': 'Word',
+        'xls': 'Excel',
+        'xlsx': 'Excel',
+        'pdf': 'PDF'
+      };
+      return names[type] || type.toUpperCase();
+    }
+
+    // دالة للبحث في الملفات
+    function searchFiles() {
+      const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+      const filteredFiles = allFiles.filter(file => 
+        file.name.toLowerCase().includes(searchTerm)
+      );
+      updateFileTable(filteredFiles);
+    }
+
+    // دالة لمعاينة الملف
+    function viewFile(filename) {
+      window.open(`/view_archive_file/${encodeURIComponent(filename)}`, '_blank');
+    }
+
+    // دالة لتحميل الملف
+    function downloadFile(filename) {
+      window.location.href = `/download_archive_file/${encodeURIComponent(filename)}`;
+    }
+
+    // دالة لتأكيد الحذف
+    function confirmDelete(filename) {
+      fileToDelete = filename;
+      deleteAllFlag = false;
+      document.getElementById("confirmTitle").textContent = "تأكيد الحذف";
+      document.getElementById("confirmMessage").textContent = `هل أنت متأكد من أنك تريد حذف الملف "${filename}"؟`;
+      document.getElementById("confirmModal").style.display = "flex";
+    }
+
+    // دالة لتأكيد حذف الكل
+    function confirmDeleteAll() {
+      if (allFiles.length === 0) {
+        showToast("لا توجد ملفات لحذفها", false);
+        return;
+      }
+      
+      fileToDelete = null;
+      deleteAllFlag = true;
+      document.getElementById("confirmTitle").textContent = "تأكيد الحذف الكلي";
+      document.getElementById("confirmMessage").textContent = "هل أنت متأكد من أنك تريد حذف جميع الملفات؟ هذا الإجراء لا يمكن التراجع عنه!";
+      document.getElementById("confirmModal").style.display = "flex";
+    }
+
+    // دالة تنفيذ الحذف
+    async function executeDelete() {
+      document.getElementById("confirmModal").style.display = "none";
+      
+      try {
+        let response;
+        if (deleteAllFlag) {
+          response = await fetch('/delete_all_archive_files', { method: 'POST' });
+        } else {
+          response = await fetch('/delete_archive_file', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: fileToDelete })
+          });
+        }
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          showToast(deleteAllFlag ? "تم حذف جميع الملفات بنجاح" : "تم حذف الملف بنجاح");
+          fetchFiles();
+        } else {
+          showToast(result.error || "حدث خطأ أثناء الحذف", false);
+        }
+      } catch (error) {
+        showToast("حدث خطأ في الاتصال بالخادم", false);
+        console.error('Delete error:', error);
+      }
+    }
+
+    // إعداد السحب والإفلات
+    function setupDragAndDrop() {
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput = document.getElementById("fileInput");
+      
+      uploadArea.addEventListener('click', () => fileInput.click());
+      
+      uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.style.background = '#f0f8ff';
+      });
+      
+      uploadArea.addEventListener('dragleave', () => {
+        uploadArea.style.background = '';
+      });
+      
+      uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.style.background = '';
+        
+        if (e.dataTransfer.files.length > 0) {
+          fileInput.files = e.dataTransfer.files;
+          handleFileSelection();
+        }
+      });
+      
+      fileInput.addEventListener('change', handleFileSelection);
+    }
+
+    // دالة معالجة اختيار الملفات
+    function handleFileSelection() {
+      selectedFiles = Array.from(document.getElementById("fileInput").files);
+      updateFileInfo();
+    }
+
+    // تهيئة الصفحة عند التحميل
+    window.onload = function() {
+      setupDragAndDrop();
+      fetchFiles();
+      
+      // إعداد زر الرفع
+      document.getElementById("uploadBtn").addEventListener('click', uploadFiles);
+    };
+  </script>
+</body>
+
+</html>
